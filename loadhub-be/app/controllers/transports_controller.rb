@@ -5,6 +5,8 @@ module Api
     class TransportsController < BaseController
       include Api::V1::TransportsControllerDoc
 
+      AUDITABLE_ACTIONS = %w[show create].freeze
+
       def index
         authorize(Transport)
 
@@ -51,6 +53,18 @@ module Api
 
         def permitted_address_attributes
           %i[name street street_number county_code city latitude longitude]
+        end
+
+        def auditable_action?
+          AUDITABLE_ACTIONS.include?(action_name)
+        end
+  
+        def audit_action_name
+          "transport.#{action_name}"
+        end
+  
+        def audit_entity
+          @transport
         end
     end
   end

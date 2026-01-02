@@ -5,6 +5,8 @@ module Api
     class AddressesController < BaseController
       include Api::V1::AddressesControllerDoc
 
+      AUDITABLE_ACTIONS = %w[update destroy].freeze
+
       def index
         authorize(Address)
 
@@ -65,6 +67,18 @@ module Api
                   :latitude,
                   :longitude
                 )
+        end
+
+        def auditable_action?
+          AUDITABLE_ACTIONS.include?(action_name)
+        end
+  
+        def audit_action_name
+          "address.#{action_name}"
+        end
+  
+        def audit_entity
+          address
         end
     end
   end
