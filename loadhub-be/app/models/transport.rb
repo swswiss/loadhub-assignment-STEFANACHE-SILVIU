@@ -36,6 +36,30 @@ class Transport < ApplicationRecord
   has_many :transport_statuses, -> { order(happened_at: :asc) }, dependent: :destroy
   has_many :location_data, dependent: :destroy
 
+  def current_status
+    transport_statuses.last
+  end
+
+  def draft?
+    current_status&.draft?
+  end
+
+  def ready?
+    current_status&.ready?
+  end
+
+  def moving?
+    current_status&.moving?
+  end
+
+  def paused?
+    current_status&.paused?
+  end
+
+  def finalised?
+    current_status&.finalised?
+  end
+
   def publish!
     ActiveRecord::Base.transaction do
       self.published_at = Time.zone.now
